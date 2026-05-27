@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WOLF LABS | The Magic Tome (A1)</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* === THE MAGIC TOME THEME (A1 PREMIUN) === */
+        :root {
+            --bg-base: #0f0c29;       
+            --bg-panel: #1e1b4b;      
+            --bg-card: #2e1065;       
+            --accent-gold: #fbbf24;   
+            --accent-purple: #c084fc; 
+            --accent-green: #34d399;  
+            --accent-red: #f43f5e;    
+            --text-main: #fef3c7;     
+            --text-muted: #a78bfa;    
+            --border-soft: rgba(251, 191, 36, 0.2);
+            --glow-gold: rgba(251, 191, 36, 0.4);
+        }
+
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(192, 132, 252, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(251, 191, 36, 0.05), transparent 25%);
+        }
+
+        .font-magic { font-family: 'Playfair Display', serif; }
+        .font-spell { font-family: 'Caveat', cursive; }
+
+        /* MAGIC PANELS & CARDS */
+        .magic-panel {
+            background: rgba(30, 27, 75, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6), inset 0 0 20px rgba(251,191,36,0.05);
+        }
+
+        /* HUD TOP */
+        #hud-top {
+            position: fixed; top: 0; left: 0; right: 0; padding: 15px 30px;
+            z-index: 1000; border-bottom: 1px solid var(--border-soft);
+            background: rgba(15, 12, 41, 0.9); backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.8);
+        }
+        .hud-bar-container { width: 140px; height: 4px; background: rgba(255,255,255,0.1); overflow: hidden; border-radius: 2px;}
+        .hud-bar-fill { height: 100%; transition: width 0.6s ease; box-shadow: 0 0 10px currentColor;}
+
+        /* CONTENT ARENA */
+        #mission-arena { height: 100vh; padding-bottom: 100px; padding-top: 80px; overflow-y: auto; scroll-behavior: smooth;}
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--accent-gold); border-radius: 6px; }
+
+        /* BUTTONS */
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #451a03; border-radius: 8px;
+            font-family: 'Playfair Display', serif; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+            transition: all 0.3s ease; border: none; cursor: pointer; padding: 16px 36px;
+            box-shadow: 0 4px 20px var(--glow-gold);
+        }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--glow-gold); filter: brightness(1.1); }
+        .btn-gold:active { transform: scale(0.97); }
+
+        /* VISUAL CHOICE (A/B) */
+        .choice-card {
+            position: relative; overflow: hidden; border-radius: 12px; cursor: pointer;
+            transition: all 0.4s ease; border: 2px solid transparent; height: 320px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .choice-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease; opacity: 0.8;}
+        .choice-card:hover img { transform: scale(1.05); opacity: 1;}
+        .choice-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(15,12,41,0.9), transparent); }
+        .choice-content { position: absolute; bottom: 0; left: 0; width: 100%; padding: 24px; z-index: 10; text-align: center; }
+        .choice-card.selected { border-color: var(--accent-gold); transform: scale(1.02); box-shadow: 0 10px 40px rgba(251,191,36,0.3); }
+        .choice-card.selected img { opacity: 1; filter: sepia(0.3); }
+
+        /* VISUAL MATCH */
+        .vocab-pill {
+            background: rgba(46, 16, 101, 0.8); border: 1px solid var(--accent-gold); color: var(--text-main);
+            padding: 12px 28px; font-weight: 700; font-size: 1.2rem; font-family: 'Playfair Display', serif;
+            border-radius: 6px; cursor: grab; transition: all 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            text-transform: capitalize; letter-spacing: 1px;
+        }
+        .vocab-pill:hover { background: var(--accent-gold); color: #451a03; transform: translateY(-3px);}
+        .vocab-pill.dragging { opacity: 0.5; cursor: grabbing; transform: scale(1.05); }
+        .match-img-box { width: 100%; height: 180px; border-radius: 6px; background-size: cover; background-position: center; margin-bottom: 15px; border: 1px solid var(--border-soft); position: relative; overflow: hidden; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);}
+        .match-dropzone {
+            width: 100%; height: 55px; border: 2px dashed var(--text-muted); border-radius: 6px;
+            display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.02);
+            transition: all 0.3s ease; color: var(--text-muted); font-family: 'Outfit', sans-serif; font-weight: 500;
+        }
+        .match-dropzone.drag-over { background: rgba(251, 191, 36, 0.1); border-color: var(--accent-gold); color: var(--accent-gold);}
+        .match-dropzone.matched { background: var(--accent-gold); border-color: var(--accent-gold); color: #451a03; border-style: solid; box-shadow: 0 0 20px rgba(251,191,36,0.4); font-weight: 700; font-size: 1.2rem; font-family: 'Playfair Display', serif;}
+
+        /* VIDEO */
+        .video-container { width: 100%; max-width: 900px; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; border: 2px solid var(--border-soft); box-shadow: 0 25px 60px rgba(0,0,0,0.8), 0 0 30px rgba(192, 132, 252, 0.1); position: relative; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+        /* RULE BUCKETS (The Sorting Hat) */
+        .bucket-zone {
+            background: rgba(0,0,0,0.4); border: 2px dashed var(--accent-purple); border-radius: 12px;
+            min-height: 220px; padding: 25px; display: flex; flex-direction: column; align-items: center; transition: 0.3s;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+        }
+        .bucket-zone h3 { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; color: var(--accent-gold); margin-bottom: 20px; width: 100%; text-align: center; text-shadow: 0 2px 10px rgba(0,0,0,0.8);}
+        .bucket-zone.drag-over { background: rgba(251, 191, 36, 0.05); border-color: var(--accent-gold); }
+        .bucket-items { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: 100%;}
+        .sort-pill { background: var(--bg-card); border: 1px solid var(--border-soft); padding: 12px 24px; border-radius: 6px; font-weight: 500; cursor: grab; font-size: 1.2rem; font-family: 'Outfit', sans-serif;}
+        .sort-pill.dropped { background: var(--accent-gold); color: #451a03; border: none; font-weight: 700; cursor: default; pointer-events: none; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; box-shadow: 0 4px 15px rgba(251,191,36,0.3);}
+
+        /* FLIP CARDS */
+        .flip-card { perspective: 1000px; cursor: pointer; height: 320px; }
+        .flip-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+        .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+        .flip-front, .flip-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 12px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem;
+            background: var(--bg-panel); border: 1px solid var(--border-soft); box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+        }
+        .flip-back { background: var(--bg-card); transform: rotateY(180deg); border-top: 4px solid var(--accent-gold); }
+
+        /* TUNER (Magic Switch) */
+        .tuner-track { width: 80px; height: 40px; background: rgba(0,0,0,0.6); border-radius: 20px; position: relative; cursor: pointer; border: 2px solid var(--border-soft); transition: 0.3s; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);}
+        .tuner-knob { width: 30px; height: 30px; background: var(--text-muted); border-radius: 50%; position: absolute; top: 3px; left: 4px; transition: 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); box-shadow: 0 2px 5px rgba(0,0,0,0.5);}
+        .tuner-track.active { border-color: var(--accent-gold); background: rgba(251,191,36,0.15);}
+        .tuner-track.active .tuner-knob { transform: translateX(38px); background: var(--accent-gold); box-shadow: 0 0 15px var(--accent-gold);}
+
+        /* LOGIC GATE (Node Match) */
+        .logic-node { background: rgba(30, 27, 75, 0.5); border: 1px solid var(--border-soft); color: var(--text-main); padding: 1.5rem; border-radius: 8px; font-weight: 500; font-size: 1.2rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.3); text-align: center;}
+        .logic-node:hover:not(.matched) { border-color: var(--accent-gold); transform: translateY(-2px); background: rgba(251,191,36,0.05);}
+        .logic-node.active { border-color: var(--accent-gold); background: rgba(251,191,36,0.15); box-shadow: 0 0 20px rgba(251,191,36,0.3);}
+        .logic-node.matched { background: rgba(52,211,153,0.1); color: var(--accent-green); border-color: var(--accent-green); pointer-events: none; opacity: 0.8; box-shadow: none;}
+
+        /* INVISIBLE INK (Gap Fill) */
+        .gap-input { background: transparent; border-bottom: 2px dashed var(--text-muted); color: var(--accent-gold); width: 80px; text-align: center; font-weight: 700; font-size: 2rem; font-family: 'Caveat', cursive; transition: 0.3s; padding: 0 5px; letter-spacing: 2px;}
+        .gap-input:focus { outline: none; border-bottom-color: var(--accent-gold); border-bottom-style: solid; box-shadow: 0 10px 20px -10px var(--glow-gold);}
+        .gap-input.correct { border-bottom-color: var(--accent-green); border-bottom-style: solid; color: var(--accent-green); pointer-events: none; text-shadow: 0 0 10px rgba(52,211,153,0.4);}
+        .gap-input.error { border-bottom-color: var(--accent-red); color: var(--accent-red); animation: shake 0.4s; }
+
+        /* SPELL CASTING (Word Builder) */
+        .build-pill { background: var(--bg-card); border: 1px solid var(--border-soft); color: #fff; padding: 12px 24px; font-weight: 600; font-size: 1.2rem; border-radius: 6px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .build-pill:hover { border-color: var(--accent-gold); color: var(--accent-gold); transform: translateY(-2px); }
+        .build-pill.used { opacity: 0; pointer-events: none; transform: scale(0.8); }
+
+        /* MULTIPLE CHOICE (NEW) */
+        .mc-btn { background: rgba(30, 27, 75, 0.5); border: 1px solid var(--border-soft); color: var(--accent-gold); font-family: 'Playfair Display', serif; }
+        .mc-btn:hover { background: rgba(46, 16, 101, 0.8); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+
+        /* PROFILE BUILDER */
+        .profile-input { width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border-soft); padding: 15px 20px; border-radius: 8px; font-size: 1.2rem; color: var(--accent-gold); margin-bottom: 15px; transition: 0.3s; font-family: 'Caveat', cursive; font-size: 1.8rem;}
+        .profile-input:focus { outline: none; border-color: var(--accent-gold); background: rgba(0,0,0,0.6); box-shadow: 0 0 15px rgba(251,191,36,0.1);}
+        .profile-input::placeholder { color: rgba(255,255,255,0.3); font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 300;}
+        
+        .magic-card-res { background: linear-gradient(135deg, #2e1065, #0f0c29); border: 2px solid var(--accent-gold); border-radius: 12px; padding: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 30px rgba(251,191,36,0.1); position: relative; overflow: hidden;}
+        .magic-card-res::before { content: 'WIZARD ID'; position: absolute; top: 15px; right: 20px; font-family: 'Playfair Display', serif; font-size: 0.9rem; color: var(--accent-gold); opacity: 0.7; letter-spacing: 2px;}
+
+        /* FOOTER CONSOLE */
+        #nav-console {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 80px;
+            background: rgba(15, 12, 41, 0.95); border-top: 1px solid var(--border-soft);
+            display: flex; justify-content: space-between; align-items: center; padding: 0 30px; z-index: 5000; backdrop-filter: blur(10px);
+        }
+
+        /* EFFECTS */
+        .fade-in { animation: fadeIn 0.6s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0;} 100% { transform: scale(1); opacity: 1;} }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } 40%, 60% { transform: translate3d(6px, 0, 0); } }
+    </style>
+</head>
+<body class="flex flex-col h-screen text-base">
+
+    <!-- Canvas para confetes mágicos -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[9999]"></canvas>
+
+    <!-- HUD SUPERIOR -->
+    <div id="hud-top" class="hidden justify-between items-center w-full">
+        <div class="flex items-center gap-8">
+            <div class="flex flex-col gap-1.5">
+                <span class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest font-magic">Magic Reserve (HP)</span>
+                <div class="hud-bar-container"><div id="hp-bar" class="hud-bar-fill bg-[var(--accent-purple)]" style="width: 100%;"></div></div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <span class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest font-magic">Spells Learned (XP)</span>
+                <div class="hud-bar-container"><div id="xp-bar" class="hud-bar-fill bg-[var(--accent-gold)]" style="width: 0%;"></div></div>
+            </div>
+        </div>
+        <div class="text-right flex items-center gap-6">
+            <button onclick="toggleFullscreen()" class="text-slate-400 hover:text-[var(--accent-gold)] transition-colors" title="Fullscreen"><i class="fas fa-expand text-xl"></i></button>
+            <div class="text-right hidden sm:block border-l border-[var(--border-soft)] pl-6">
+                <p class="font-magic text-xl font-black text-white tracking-widest uppercase">WOLF LABS</p>
+                <p class="text-[10px] font-bold text-[var(--accent-gold)] tracking-[0.2em] uppercase mt-1 font-outfit">A1 Beginner</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAINEL PRINCIPAL (CAPA) -->
+    <main id="dashboard" class="flex flex-col items-center justify-center px-8 h-screen w-full relative z-10">
+        <div class="max-w-4xl w-full flex flex-col items-center text-center space-y-8 animate-in fade-in">
+            
+            <div class="w-32 h-32 bg-black/40 rounded-full flex items-center justify-center border border-[var(--border-soft)] shadow-[0_0_40px_rgba(251,191,36,0.2)] mb-4">
+                <i class="fas fa-hat-wizard text-6xl text-[var(--accent-gold)] drop-shadow-[0_0_15px_rgba(251,191,36,0.5)]"></i>
+            </div>
+
+            <div class="space-y-4">
+                <span class="bg-[rgba(192,132,252,0.1)] border border-[rgba(192,132,252,0.3)] text-[var(--accent-purple)] px-5 py-2 font-bold text-xs tracking-widest rounded-full uppercase shadow-sm">Audiobook Module</span>
+                <h1 class="text-6xl md:text-8xl font-black text-white leading-tight font-magic uppercase drop-shadow-lg" style="text-shadow: 0 10px 30px rgba(0,0,0,0.8);">The Magic <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-amber-500">Tome</span></h1>
+                <p class="text-xl text-slate-300 font-light mt-6 max-w-2xl mx-auto leading-relaxed">Open the book. Meet the normal family. Learn to describe people using <strong class="text-[var(--accent-gold)] font-bold">To Be</strong> and <strong class="text-[var(--accent-gold)] font-bold">To Have</strong>.</p>
+            </div>
+            
+            <button onclick="startMission()" class="mt-12 btn-gold text-lg">
+                Open the Book <i class="fas fa-book-open ml-3"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- ARENA DE CONTEÚDO DA LIÇÃO -->
+    <main id="mission-arena" class="hidden flex-grow flex-col relative mt-[70px]">
+        <div id="mission-content" class="flex-grow overflow-y-auto px-6 py-12 flex flex-col items-center w-full relative z-20"></div>
+    </main>
+
+    <!-- CONSOLA DE NAVEGAÇÃO -->
+    <footer id="nav-console" class="hidden flex justify-between items-center w-full">
+        <div class="flex items-center w-1/4">
+            <button onclick="goHome()" class="text-slate-400 hover:text-[var(--accent-red)] transition-colors p-3 rounded-full hover:bg-white/5" title="Close Book"><i class="fas fa-power-off text-2xl"></i></button>
+        </div>
+        <div class="flex items-center gap-12 justify-center w-1/2">
+            <button onclick="prevStep()" class="text-slate-400 hover:text-white transition-colors p-2"><i class="fas fa-chevron-left text-2xl"></i></button>
+            <div class="bg-black/50 px-8 py-3 rounded-full border border-[var(--border-soft)] shadow-inner">
+                <span id="console-counter" class="text-xs font-bold text-[var(--accent-gold)] tracking-[0.3em] uppercase font-outfit">PAGE 01/25</span>
+            </div>
+            <button onclick="nextStep()" class="text-slate-400 hover:text-white transition-colors p-2"><i class="fas fa-chevron-right text-2xl"></i></button>
+        </div>
+        <div class="flex items-center justify-end w-1/4"></div>
+    </footer>
+
+    <!-- SCRIPT DO MOTOR PRINCIPAL -->
+    <script>
+        // Centralized shuffle
+        function shuffleArray(array) {
+            let curId = array.length; 
+            while (0 !== curId) { 
+                let randId = Math.floor(Math.random() * curId); 
+                curId -= 1; 
+                let tmp = array[curId]; 
+                array[curId] = array[randId]; 
+                array[randId] = tmp; 
+            } 
+            return array;
+        }
+
+        let state = { hp: 100, xp: 0, current: 0 };
+        const esc = (s) => s ? s.replace(/'/g, "\\'").replace(/"/g, "&quot;") : "";
+
+        // --- TEMPLATES A1 (MAGIC TOME) ---
+        function step(title, html) { return { title, html }; }
+
+        const bGuide = (title, subtitle, points) => step(title, `
+            <div class="max-w-3xl mx-auto space-y-8 animate-in fade-in py-10 w-full">
+                <div class="magic-panel p-14 text-center">
+                    <h2 class="font-magic text-4xl md:text-6xl font-bold text-[var(--accent-gold)] mb-6 drop-shadow-md">${title}</h2>
+                    <p class="text-xl text-[var(--text-muted)] mb-12 font-light tracking-wide">${subtitle}</p>
+                    <div class="space-y-6 text-left max-w-lg mx-auto bg-black/40 p-10 rounded-xl border border-[var(--border-soft)] shadow-inner">
+                        ${points.map(p => `<p class="text-xl text-white font-light flex items-start gap-4"><i class="fas fa-star text-[var(--accent-purple)] text-lg mt-1 drop-shadow-[0_0_5px_rgba(192,132,252,0.8)]"></i> <span class="leading-relaxed">${p}</span></p>`).join('')}
+                    </div>
+                </div>
+            </div>
+        `);
+
+        const bVisualChoice = (title, instruction, opt1, img1, opt2, img2, starter) => step(title, `
+            <div class="max-w-5xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center animate-in fade-in w-full">
+                <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-4 font-outfit">The Sorting</p>
+                <h2 class="font-magic text-4xl md:text-6xl font-bold text-white mb-6 drop-shadow-md">${title}</h2>
+                <p class="text-xl text-slate-300 font-light mb-12">${instruction}</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 w-full max-w-4xl" id="choice-group">
+                    <div class="choice-card" onclick="selectChoice(this)">
+                        <img src="${img1}" alt="${opt1}" onerror="this.style.backgroundColor='#333'">
+                        <div class="choice-content"><h3 class="text-3xl font-bold text-[var(--accent-gold)] font-magic drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">${opt1}</h3></div>
+                    </div>
+                    <div class="choice-card" onclick="selectChoice(this)">
+                        <img src="${img2}" alt="${opt2}" onerror="this.style.backgroundColor='#333'">
+                        <div class="choice-content"><h3 class="text-3xl font-bold text-[var(--accent-gold)] font-magic drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">${opt2}</h3></div>
+                    </div>
+                </div>
+
+                <div class="w-full max-w-4xl p-6 mt-10 bg-black/40 border border-[var(--border-soft)] rounded-xl text-center shadow-lg">
+                    <p class="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest font-outfit mb-3">Speak Out Loud</p>
+                    <p class="text-2xl text-white font-light italic font-magic">"${starter} . . ."</p>
+                </div>
+
+                <div id="choice-fb" class="hidden mt-8 text-xl text-[var(--accent-green)] font-medium animate-in fade-in"><i class="fas fa-check-circle mr-2"></i> Excellent choice. Let us begin.</div>
+            </div>
+        `);
+
+        const bVisualMatch = (id, title, instruction, items) => {
+            let words = shuffleArray([...items]).map(w => `
+                <div class="vocab-pill" draggable="true" ondragstart="dragVocabMatch(event, this)" ondragend="this.classList.remove('dragging')" data-word="${esc(w.word)}">
+                    ${w.word}
+                </div>
+            `).join('');
+
+            let dropzones = items.map((w) => `
+                <div class="magic-panel p-5 flex flex-col items-center">
+                    <div class="match-img-box" style="background-image: url('${w.img}');" onerror="this.style.backgroundColor='#1a1a1a'"></div>
+                    <div class="match-dropzone" data-expected="${esc(w.word)}" ondrop="dropVocabMatch(event, this, '${id}')" ondragover="allowDropVocabMatch(event)" ondragleave="leaveDropVocabMatch(event)">
+                        Drop Here
+                    </div>
+                </div>
+            `).join('');
+
+            return step(title, `
+                <div class="max-w-5xl mx-auto flex flex-col items-center py-6 animate-in fade-in w-full" id="vmatch-container-${id}">
+                    <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-4 font-outfit">The Magnifying Glass</p>
+                    <h2 class="font-magic text-4xl md:text-5xl font-bold text-[var(--accent-gold)] mb-4 text-center drop-shadow-md">${title}</h2>
+                    <p class="text-slate-300 text-xl font-light mb-12 text-center">${instruction}</p>
+                    
+                    <div class="w-full flex justify-center flex-wrap gap-5 mb-12 bg-black/30 p-8 rounded-xl border border-[var(--border-soft)] shadow-inner" id="vmatch-bank-${id}">
+                        ${words}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full" id="vmatch-grid-${id}">
+                        ${dropzones}
+                    </div>
+                    
+                    <div id="vmatch-fb-${id}" class="hidden mt-12 text-[var(--accent-gold)] font-bold text-xl bg-[rgba(251,191,36,0.1)] border border-[var(--accent-gold)] px-10 py-4 rounded-lg font-magic"><i class="fas fa-star mr-2"></i> Magic words learned!</div>
+                </div>
+            `);
+        };
+
+        const bVideo = (title, instruction, videoId, start, end) => {
+            const timeParams = (start !== undefined && end !== undefined) ? `&start=${start}&end=${end}` : '';
+            return step(title, `
+            <div class="max-w-5xl mx-auto flex flex-col items-center justify-center min-h-[70vh] py-10 animate-in fade-in w-full">
+                <p class="text-xs font-bold text-[var(--accent-gold)] uppercase tracking-widest mb-4 font-outfit flex items-center gap-2"><i class="fas fa-eye text-[var(--accent-purple)]"></i> THE VISION</p>
+                <h2 class="font-magic text-4xl md:text-6xl font-black text-white mb-8 text-center drop-shadow-lg">${title}</h2>
+                <p class="text-xl text-slate-300 font-light mb-12 text-center max-w-2xl">${instruction}</p>
+                
+                <div class="video-container">
+                    <iframe src="https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1${timeParams}" allowfullscreen></iframe>
+                </div>
+            </div>
+        `);
+        };
+
+        const bFlipCards = (title, instruction, cards) => step(title, `
+            <div class="max-w-5xl mx-auto flex flex-col items-center py-10 animate-in fade-in w-full">
+                <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-4 font-outfit">Character Profiles</p>
+                <h2 class="font-magic text-4xl md:text-5xl font-bold text-[var(--accent-gold)] mb-6 text-center drop-shadow-md">${title}</h2>
+                <p class="text-slate-300 text-xl font-light mb-14 text-center">${instruction}</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-4xl">
+                    ${cards.map(card => `
+                        <div class="flip-card w-full" onclick="this.classList.toggle('flipped')">
+                            <div class="flip-inner">
+                                <div class="flip-front">
+                                    <div class="w-28 h-28 rounded-full bg-black/60 mb-6 overflow-hidden border-2 border-[var(--accent-gold)] shadow-[0_0_15px_rgba(251,191,36,0.3)] flex items-center justify-center"><i class="fas ${card.icon} text-5xl text-[var(--accent-gold)]"></i></div>
+                                    <p class="font-magic text-white text-3xl font-bold mb-2">${card.title}</p>
+                                    <p class="text-xs text-[var(--text-muted)] mt-4 font-outfit uppercase tracking-widest">Click to Reveal</p>
+                                </div>
+                                <div class="flip-back">
+                                    <p class="text-4xl font-magic font-bold text-[var(--accent-gold)] mb-6">${card.name}</p>
+                                    <p class="text-xl text-white font-light leading-relaxed px-4">${card.desc}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `);
+
+        const bGrammar = (title, subtitle, rule, examples) => step(title, `
+            <div class="max-w-4xl mx-auto space-y-10 animate-in fade-in py-12 w-full">
+                <div class="text-center space-y-4 mb-14">
+                    <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-4 font-outfit bg-[rgba(192,132,252,0.1)] inline-block px-4 py-1.5 rounded border border-[rgba(192,132,252,0.3)]">Grammar Rules</p>
+                    <h2 class="font-magic text-5xl md:text-6xl font-black text-[var(--accent-gold)] drop-shadow-md">${title}</h2>
+                    <p class="text-xl text-slate-300 font-light">${subtitle}</p>
+                </div>
+                
+                <div class="magic-panel p-12 text-center border-t-4 border-[var(--accent-gold)]">
+                    <p class="font-outfit text-3xl text-white font-light tracking-wide">${rule}</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
+                    ${examples.map(ex => `
+                        <div class="bg-black/40 border border-[var(--border-soft)] p-10 rounded-xl text-center shadow-lg">
+                            <p class="text-3xl font-light text-white font-magic leading-loose">"${ex.replace(/\[(.*?)\]/g, `<span class="text-[var(--accent-gold)] font-bold border-b border-[var(--accent-gold)] pb-1">$1</span>`)}"</p>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `);
+
+        const bBucketSort = (id, title, instruction, items, buckets) => {
+            let pills = shuffleArray([...items]).map(item => `
+                <div class="sort-pill" draggable="true" ondragstart="dragBucket(event, this)" data-target="${item.target}">
+                    ${item.word}
+                </div>
+            `).join('');
+
+            let bucketHtml = buckets.map(b => `
+                <div class="bucket-zone w-full" data-bucket="${b}" ondrop="dropBucket(event, this, '${id}', ${items.length})" ondragover="allowDropBucket(event)" ondragleave="leaveDropBucket(event)">
+                    <h3>${b}</h3>
+                    <div class="bucket-items"></div>
+                </div>
+            `).join('');
+
+            return step(title, `
+                <div class="max-w-5xl mx-auto flex flex-col items-center py-10 animate-in fade-in w-full">
+                    <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-4 font-outfit">The Sorting Hat</p>
+                    <h2 class="font-magic text-4xl md:text-5xl font-bold text-[var(--accent-gold)] mb-6 text-center drop-shadow-md">${title}</h2>
+                    <p class="text-slate-300 text-xl font-light mb-12 text-center">${instruction}</p>
+                    
+                    <div class="w-full flex justify-center flex-wrap gap-4 mb-14 bg-black/40 p-8 rounded-xl border border-[var(--border-soft)] shadow-inner" id="bucket-bank-${id}">
+                        ${pills}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-${buckets.length} gap-10 w-full max-w-4xl" id="bucket-grid-${id}">
+                        ${bucketHtml}
+                    </div>
+                    
+                    <div id="bucket-fb-${id}" class="hidden mt-12 text-[var(--accent-gold)] font-bold text-xl bg-[rgba(251,191,36,0.1)] border border-[var(--accent-gold)] px-10 py-4 rounded-lg font-magic"><i class="fas fa-hat-wizard mr-2"></i> All traits sorted perfectly!</div>
+                </div>
+            `);
+        };
+
+        const bTuner = (id, title, instruction, wrong, right, rule) => step(title, `
+            <div class="max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center space-y-10 animate-in fade-in w-full">
+                <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-2 font-outfit"><i class="fas fa-wand-magic-sparkles mr-2"></i> Repair Spell</p>
+                <h2 class="font-magic text-4xl md:text-5xl font-bold text-[var(--accent-gold)] mb-4 drop-shadow-md">${title}</h2>
+                <p class="text-xl font-light text-slate-300">${instruction}</p>
+                
+                <div class="w-full max-w-3xl magic-panel flex flex-col items-center py-16 mt-8">
+                    <div class="flex items-center gap-8 mb-14 w-full justify-center">
+                        <span class="font-bold text-slate-500 tracking-widest text-sm w-24 text-right uppercase font-outfit" id="mode-aff-${id}">Error</span>
+                        <div class="tuner-track" id="tuner-track-${id}" onclick="toggleTuner('${id}', '${esc(wrong)}', '${esc(right)}', '${esc(rule)}')">
+                            <div class="tuner-knob"></div>
+                        </div>
+                        <span class="font-bold text-slate-500 tracking-widest text-sm w-24 text-left uppercase font-outfit" id="mode-alt-${id}">Fix</span>
+                    </div>
+
+                    <div class="bg-black/50 w-full max-w-xl p-12 flex items-center justify-center min-h-[160px] rounded-xl border border-[var(--border-soft)] shadow-inner">
+                        <p id="tuner-text-${id}" class="text-4xl font-bold font-magic text-[var(--accent-red)] transition-opacity drop-shadow-md">"${wrong.replace(/\[(.*?)\]/g, `<span class="underline decoration-wavy">$1</span>`)}"</p>
+                    </div>
+                    
+                    <div id="tuner-fb-${id}" class="hidden mt-10 font-light text-xl text-[var(--accent-gold)] bg-[rgba(251,191,36,0.1)] px-8 py-3 rounded-lg border border-[var(--accent-gold)]">
+                        <i class="fas fa-star mr-2"></i> ${rule}
+                    </div>
+                </div>
+            </div>
+        `);
+
+        const bLogicGate = (title, instruction, pairs) => {
+            let lefts = pairs.map((p, i) => ({text: p.left, id: i, type: 'L'}));
+            let rights = pairs.map((p, i) => ({text: p.right, id: i, type: 'R'}));
+            lefts = shuffleArray(lefts); rights = shuffleArray(rights);
+
+            const buildNodes = (arr) => arr.map(item => `
+                <div class="logic-node" data-id="${item.id}" data-type="${item.type}" onclick="handleMatch(this)">
+                    ${item.text}
+                </div>
+            `).join('');
+
+            return step(title, `
+                <div class="max-w-5xl mx-auto w-full flex flex-col items-center py-10 animate-in fade-in">
+                    <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-6 font-outfit"><i class="fas fa-link mr-2"></i> Magic Bonds</p>
+                    <h2 class="font-magic text-4xl md:text-5xl font-bold text-[var(--accent-gold)] mb-6 text-center drop-shadow-md">${title}</h2>
+                    <p class="text-slate-300 font-light text-xl mb-14 text-center">${instruction}</p>
+                    
+                    <div class="w-full max-w-4xl magic-panel p-14" id="match-board">
+                        <div class="grid grid-cols-2 gap-12 w-full">
+                            <div class="flex flex-col gap-6" id="match-left">${buildNodes(lefts)}</div>
+                            <div class="flex flex-col gap-6" id="match-right">${buildNodes(rights)}</div>
+                        </div>
+                    </div>
+                    <div id="match-hub" class="hidden mt-12 text-[var(--accent-gold)] font-bold text-xl bg-[rgba(251,191,36,0.1)] border border-[var(--accent-gold)] px-10 py-4 rounded-lg font-magic"><i class="fas fa-star mr-2"></i> Connections forged!</div>
+                </div>
+            `);
+        }
+
+        const bRedacted = (id, title, instruction, text, expected) => {
+            let expCopy = [...expected]; 
+            let htmlText = text.replace(/\[(.*?)\]/g, () => {
+                const ans = expCopy.shift();
+                return `<input type="text" class="gap-input" data-ans="${esc(ans)}" oninput="checkGap(this)" autocomplete="off">`;
+            });
+
+            return step(title, `
+                <div class="max-w-4xl mx-auto w-full flex flex-col items-center py-12 animate-in fade-in">
+                    <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-4 font-outfit"><i class="fas fa-feather-alt mr-2"></i> Invisible Ink</p>
+                    <h2 class="font-magic text-4xl md:text-5xl font-bold text-[var(--accent-gold)] mb-8 text-center drop-shadow-md">${title}</h2>
+                    <p class="text-slate-300 font-light text-xl mb-12 text-center">${instruction}</p>
+                    
+                    <div class="w-full magic-panel p-20 text-4xl leading-loose font-spell font-light text-center relative shadow-[inset_0_0_50px_rgba(0,0,0,0.8)]" id="gap-container-${id}">
+                        ${htmlText}
+                        <div class="absolute bottom-4 right-6 text-sm font-outfit text-[var(--text-muted)] opacity-50">Type to reveal ink</div>
+                    </div>
+                    <div id="gap-fb-${id}" class="hidden mt-12 text-[var(--accent-gold)] font-bold text-xl bg-[rgba(251,191,36,0.1)] border border-[var(--accent-gold)] px-10 py-4 rounded-lg font-magic"><i class="fas fa-scroll mr-2"></i> Text revealed!</div>
+                </div>
+            `);
+        }
+
+        const bMultipleChoice = (id, title, instruction, optA, optB, correctOpt) => step(title, `
+            <div class="max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center space-y-8 animate-in fade-in w-full">
+                <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-4 font-outfit"><i class="fas fa-scroll mr-2"></i> Comprehension</p>
+                <h2 class="font-magic text-4xl md:text-5xl font-bold text-white mb-6 drop-shadow-md">${title}</h2>
+                <p class="text-xl font-light text-slate-300 mb-10">${instruction}</p>
+                
+                <div class="w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 gap-8" id="mc-group-${id}">
+                    <button class="mc-btn p-8 rounded-xl text-3xl font-bold hover:text-white transition-all cursor-pointer shadow-inner" onclick="selectMC(this, '${id}', '${esc(optA)}', '${esc(correctOpt)}')">${optA}</button>
+                    <button class="mc-btn p-8 rounded-xl text-3xl font-bold hover:text-white transition-all cursor-pointer shadow-inner" onclick="selectMC(this, '${id}', '${esc(optB)}', '${esc(correctOpt)}')">${optB}</button>
+                </div>
+                
+                <div id="mc-fb-${id}" class="hidden mt-12 text-[var(--accent-green)] font-bold text-xl bg-[rgba(52,211,153,0.1)] border border-[var(--accent-green)] px-10 py-4 rounded-lg font-magic"><i class="fas fa-check-circle mr-2"></i> Brilliant!</div>
+            </div>
+        `);
+
+        const bWordBuilder = (id, title, instruction, expectedArr) => {
+            const expectedStr = JSON.stringify(expectedArr).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            let wordBtns = shuffleArray([...expectedArr]).map(w => `<span class="build-pill" onclick="moveTypeWord(this, '${esc(w)}', '${id}')">${w}</span>`).join('');
+            return step(title, `
+                <div class="max-w-5xl mx-auto w-full flex flex-col items-center py-10 animate-in fade-in" data-expected="${expectedStr}" id="wb-data-${id}">
+                    <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-4 font-outfit"><i class="fas fa-bolt mr-2"></i> Spell Casting</p>
+                    <h2 class="font-magic text-4xl md:text-5xl font-bold text-[var(--accent-gold)] mb-6 text-center drop-shadow-md">${title}</h2>
+                    <p class="text-slate-300 font-light text-xl mb-12 text-center">${instruction}</p>
+                    
+                    <div class="w-full magic-panel text-center pb-12">
+                        <div id="wb-dropzone-${id}" class="min-h-[160px] bg-black/40 border-b border-[var(--border-soft)] flex flex-wrap gap-4 items-center justify-center p-10 mb-12 rounded-t-xl transition-all shadow-inner"></div>
+                        <div class="flex justify-center flex-wrap gap-5 w-full px-10" id="wb-bank-${id}">
+                            ${wordBtns}
+                        </div>
+                        <div class="mt-12 flex justify-center items-center px-10">
+                            <button onclick="resetWb('${id}')" class="text-sm font-bold text-slate-400 hover:text-[var(--accent-gold)] uppercase tracking-widest transition font-outfit bg-white/5 border border-white/10 px-8 py-3 rounded-full"><i class="fas fa-rotate-left mr-2"></i>Reset Spell</button>
+                        </div>
+                    </div>
+                    <div id="wb-fb-${id}" class="hidden mt-12 text-[var(--accent-gold)] font-bold text-xl bg-[rgba(251,191,36,0.1)] border border-[var(--accent-gold)] px-10 py-4 rounded-lg font-magic"><i class="fas fa-star mr-2"></i> Spell successfully cast!</div>
+                </div>
+            `);
+        }
+
+        const bRoleplay = (title, instruction, prompts) => step(title, `
+            <div class="max-w-5xl mx-auto flex flex-col items-center py-12 animate-in fade-in w-full">
+                <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-4 font-outfit"><i class="fas fa-crow mr-2"></i> Owl Post</p>
+                <h2 class="font-magic text-4xl md:text-5xl font-bold text-[var(--accent-gold)] mb-6 text-center drop-shadow-md">${title}</h2>
+                <p class="text-slate-300 text-xl font-light mb-14 text-center max-w-3xl">${instruction}</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 w-full max-w-4xl">
+                    ${prompts.map((p, idx) => `
+                        <div class="flip-card w-full" onclick="this.classList.toggle('flipped')">
+                            <div class="flip-inner">
+                                <div class="flip-front">
+                                    <i class="fas fa-envelope text-6xl text-[var(--accent-gold)] mb-8 opacity-80"></i>
+                                    <p class="font-magic text-white text-3xl font-bold mb-3">Letter ${idx + 1}</p>
+                                    <p class="text-xs text-[var(--accent-purple)] mt-2 font-outfit uppercase tracking-widest">Click to Open</p>
+                                </div>
+                                <div class="flip-back">
+                                    <p class="text-4xl font-spell font-light text-[var(--accent-gold)] leading-relaxed">"${p}"</p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `);
+
+        const bDebate = (title, statement, starter) => step(title, `
+            <div class="max-w-5xl mx-auto flex flex-col items-center py-12 animate-in fade-in w-full">
+                <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-4 font-outfit"><i class="fas fa-comment-dots mr-2"></i> Deep Thoughts</p>
+                <h2 class="font-magic text-4xl md:text-5xl font-bold text-[var(--accent-gold)] mb-6 text-center drop-shadow-md">${title}</h2>
+                <p class="text-slate-300 text-xl font-light mb-12 text-center max-w-2xl">Tell your teacher your opinion.</p>
+                
+                <div class="w-full max-w-3xl magic-panel p-16 text-center">
+                    <p class="text-5xl font-magic text-white font-bold mb-14 leading-tight">"${statement}"</p>
+                    <div class="flex gap-8 justify-center mb-10">
+                        <button class="px-10 py-4 bg-transparent border-2 border-[var(--accent-green)] text-[var(--accent-green)] rounded-lg font-bold hover:bg-[var(--accent-green)] hover:text-black transition uppercase tracking-widest font-outfit" onclick="shootConfetti()">Yes, I do</button>
+                        <button class="px-10 py-4 bg-transparent border-2 border-[var(--accent-red)] text-[var(--accent-red)] rounded-lg font-bold hover:bg-[var(--accent-red)] hover:text-white transition uppercase tracking-widest font-outfit" onclick="shootConfetti()">No, I don't</button>
+                    </div>
+                    <div class="bg-black/50 p-6 rounded-xl border border-[var(--border-soft)] inline-block">
+                        <p class="text-sm text-[var(--accent-purple)] font-bold uppercase tracking-widest mb-2 font-outfit">Speak Out Loud</p>
+                        <p class="text-2xl text-white font-light italic font-magic">"${starter} . . ."</p>
+                    </div>
+                </div>
+            </div>
+        `);
+
+        const bProfileBuilder = () => step("Show & Tell", `
+            <div class="max-w-4xl mx-auto w-full flex flex-col items-center py-12 animate-in fade-in">
+                <p class="text-xs font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-4 font-outfit">The Grand Finale</p>
+                <h2 class="font-magic text-4xl md:text-5xl font-bold text-[var(--accent-gold)] mb-6 text-center drop-shadow-md">Create Your Magic ID</h2>
+                <p class="text-slate-300 font-light text-xl mb-12 text-center">Fill the form to generate your wizard profile, then read it to your teacher.</p>
+                
+                <div class="w-full max-w-md magic-panel p-12" id="profile-form">
+                    <input type="text" id="p-name" class="profile-input" placeholder="Your Name">
+                    <input type="text" id="p-hair" class="profile-input" placeholder="Your Hair Color (e.g. brown)">
+                    <input type="text" id="p-eyes" class="profile-input" placeholder="Your Eye Color (e.g. green)">
+                    <button onclick="generateProfile()" class="btn-gold w-full mt-8">Create Profile</button>
+                </div>
+
+                <div id="profile-result" class="hidden w-full max-w-lg mt-8">
+                    <div class="magic-card-res">
+                        <div class="flex items-center gap-8 mb-8 border-b border-[var(--border-soft)] pb-8">
+                            <div class="w-24 h-24 bg-black/60 rounded-full border-2 border-[var(--accent-gold)] flex items-center justify-center shadow-[0_0_20px_rgba(251,191,36,0.3)]"><i class="fas fa-user-ninja text-4xl text-[var(--accent-gold)]"></i></div>
+                            <div>
+                                <h3 class="text-4xl font-magic font-bold text-[var(--accent-gold)] mb-2" id="res-name">Name</h3>
+                                <p class="text-[var(--text-main)] font-outfit text-sm tracking-widest uppercase opacity-80">Registered Wizard</p>
+                            </div>
+                        </div>
+                        <div class="space-y-6">
+                            <p class="text-3xl font-light text-white font-magic">Hello, <span class="font-bold text-[var(--accent-gold)] border-b border-[var(--accent-gold)]">I am</span> <span id="res-name-2">_</span>.</p>
+                            <p class="text-3xl font-light text-white font-magic"><span class="font-bold text-[var(--accent-gold)] border-b border-[var(--accent-gold)]">I have</span> <span id="res-hair">_</span> hair.</p>
+                            <p class="text-3xl font-light text-white font-magic"><span class="font-bold text-[var(--accent-gold)] border-b border-[var(--accent-gold)]">I have</span> <span id="res-eyes">_</span> eyes.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `);
+
+        const bWrap = () => step("Mission Complete", `
+            <div class="text-center max-w-3xl mx-auto flex flex-col items-center justify-center min-h-[70vh] animate-in fade-in">
+                <div class="w-40 h-40 bg-black/50 rounded-full border-2 border-[var(--accent-gold)] flex items-center justify-center mb-10 shadow-[0_0_60px_rgba(251,191,36,0.3)]">
+                    <i class="fas fa-scroll text-6xl text-[var(--accent-gold)]"></i>
+                </div>
+                <h1 class="font-magic text-6xl md:text-8xl font-black text-white tracking-tighter mb-8 uppercase drop-shadow-lg">Book <br><span class="text-[var(--accent-gold)]">Closed</span></h1>
+                <p class="text-2xl text-slate-300 mb-14 font-light max-w-xl mx-auto leading-relaxed">You finished Chapter 1. You learned to describe people using <strong class="text-[var(--accent-gold)] font-bold">To Be</strong> and <strong class="text-[var(--accent-gold)] font-bold">To Have</strong>.</p>
+                <button onclick="goHome()" class="btn-gold text-xl">
+                    Return to Library
+                </button>
+            </div>
+        `);
+
+        // --- LESSON DATA (Exactly 25 Pages for A1) ---
+        const lessonData = [
+            /* 01 */ bGuide("The Magic Tome", "Chapter 1: The Boy Who Lived", ["Level: A1 Absolute Beginner.", "Topic: Physical Descriptions.", "Grammar: To Be vs To Have.", "Vocabulary: Family & Appearance."]),
+            /* 02 */ bVisualChoice("What do you prefer?", "Click the picture.", "Normal Life", "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800", "Magic Life", "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=800", "I prefer..."),
+            /* 03 */ bVisualMatch("vm1", "Magic Words", "Drag the word to the picture.", [
+                {word: "Cat", img: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=600"},
+                {word: "Map", img: "https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=600"},
+                {word: "Owl", img: "https://cdn.download.ams.birds.cornell.edu/api/v2/asset/652113588/1200"},
+                {word: "Cloak", img: "https://t3.ftcdn.net/jpg/07/22/08/42/360_F_722084276_MUFHUUmGRr0rXDgOmkZKowDvmk100t0s.jpg"}
+            ]),
+            /* 04 */ bVideo("The Family", "Watch the video. Meet the normal family.", "hwE-0nJwMWQ", 20, 100),
+            /* 05 */ bFlipCards("Who is who?", "Click the cards to reveal.", [
+                {title: "The Husband", name: "Mr. Dursley", desc: "He is fat. He has a large mustache.", icon: "fa-user-tie"},
+                {title: "The Wife", name: "Mrs. Dursley", desc: "She is thin. She has blonde hair.", icon: "fa-user"},
+                {title: "The Son", name: "Dudley", desc: "They think he is perfect.", icon: "fa-child"}
+            ]),
+            /* 06 */ bGrammar("To Be", "Describing body shape", "SUBJECT + IS / ARE", ["[He is] fat.", "[She is] thin.", "[They are] normal."]),
+            /* 07 */ bTuner("tun1", "Repair Spell", "Click the switch to fix the sentence.", "He [are] fat.", "He [is] fat.", "Rule: Use 'is' for adjectives (fat, thin)."),
+            /* 08 */ bGrammar("To Have", "Describing features (I, You, We, They)", "SUBJECT + HAVE", ["[I have] blonde hair.", "[You have] blue eyes.", "[They have] a son."]),
+            /* 09 */ bGrammar("The Magic 'S'", "Why does 'have' become 'has'?", "For HE, SHE, or IT, verbs change! HAVE becomes HAS.", ["[She has] blonde hair.", "[He has] a large mustache."]),
+            /* 10 */ bBucketSort("bs1", "The Sorting Hat", "Sort the pronouns.", [
+                {word: "I", target: "HAVE"}, {word: "You", target: "HAVE"}, {word: "We", target: "HAVE"}, {word: "They", target: "HAVE"},
+                {word: "He", target: "HAS"}, {word: "She", target: "HAS"}, {word: "It", target: "HAS"}
+            ], ["HAVE", "HAS"]),
+            /* 11 */ bTuner("tun2", "Repair Spell", "Click the switch to fix the sentence.", "She [have] blonde hair.", "She [has] blonde hair.", "Rule: She = HAS."),
+            /* 12 */ bBucketSort("bs2", "Family Traits", "Who is who?", [
+                {word: "Fat", target: "MR. DURSLEY"}, {word: "Large mustache", target: "MR. DURSLEY"}, {word: "Short neck", target: "MR. DURSLEY"}, 
+                {word: "Thin", target: "MRS. DURSLEY"}, {word: "Blonde hair", target: "MRS. DURSLEY"}, {word: "Long neck", target: "MRS. DURSLEY"}
+            ], ["MR. DURSLEY", "MRS. DURSLEY"]),
+            /* 13 */ bLogicGate("Connections", "Match the sentences to make sense.", [
+                {left: "Mr. Dursley is...", right: "...fat."}, {left: "Mrs. Dursley has...", right: "...blonde hair."}, {left: "Dudley is...", right: "...the son."}
+            ]),
+            /* 14 */ bRedacted("red1", "Invisible Ink", "Type 'is' or 'has'.", "Mrs. Dursley [is] thin. She [has] a long neck.", ["is", "has"]),
+            /* 15 */ bMultipleChoice("mc1", "Comprehension Check", "What strange thing did Mr. Dursley see first?", "A cat reading a map.", "An owl driving a car.", "A cat reading a map."),
+            /* 16 */ bVideo("Strange Things", "Watch the video. What other strange things happen?", "hwE-0nJwMWQ", 160, 220),
+            /* 17 */ bMultipleChoice("mc2", "People in Cloaks", "What were the strange people wearing?", "Colorful cloaks.", "Normal suits.", "Colorful cloaks."),
+            /* 18 */ bLogicGate("Connections", "What does he see?", [
+                {left: "The cat...", right: "...reads a map."}, {left: "The people...", right: "...wear cloaks."}, {left: "Mr. Dursley...", right: "...is confused."}
+            ]),
+            /* 19 */ bTuner("tun3", "Repair Spell", "Fix the sentence for HE/SHE/IT.", "The cat [have] a map.", "The cat [has] a map.", "Rule: The cat = It = HAS."),
+            /* 20 */ bWordBuilder("wb1", "Spell Casting", "Order the words.", ["She", "has", "a", "long", "neck", "."]),
+            /* 21 */ bWordBuilder("wb2", "Spell Casting", "Order the words.", ["They", "are", "very", "strange", "."]),
+            /* 22 */ bRoleplay("Owl Post", "Read the letters to your teacher.", ["He is fat and has a mustache.", "She is thin and has blonde hair."]),
+            /* 23 */ bDebate("Deep Thoughts", "Do you believe in magic?", "Yes, I believe... / No, I think..."),
+            /* 24 */ bProfileBuilder(),
+            /* 25 */ bWrap()
+        ];
+
+        // --- RUNTIME LOGIC ---
+        function updateHUD() {
+            const h = document.getElementById('hp-bar'); if(h) h.style.width = Math.max(0, state.hp) + '%';
+            const x = document.getElementById('xp-bar'); if(x) x.style.width = Math.min(100, (state.xp / 120) * 100) + '%';
+            const sCount = document.getElementById('console-counter'); if(sCount) sCount.innerText = `PAGE ${String(state.current + 1).padStart(2, '0')}/${lessonData.length}`;
+        }
+
+        function startMission() {
+            document.getElementById('dashboard').classList.add('hidden'); document.getElementById('dashboard').classList.remove('flex');
+            document.getElementById('hud-top').classList.remove('hidden'); document.getElementById('hud-top').classList.add('flex');
+            document.getElementById('mission-arena').classList.remove('hidden'); document.getElementById('mission-arena').classList.add('flex');
+            document.getElementById('nav-console').classList.remove('hidden'); document.getElementById('nav-console').classList.add('flex');
+            renderStep();
+        }
+        function goHome() {
+            document.getElementById('dashboard').classList.remove('hidden'); document.getElementById('dashboard').classList.add('flex');
+            document.getElementById('hud-top').classList.add('hidden'); document.getElementById('hud-top').classList.remove('flex');
+            document.getElementById('mission-arena').classList.add('hidden'); document.getElementById('mission-arena').classList.remove('flex');
+            document.getElementById('nav-console').classList.add('hidden'); document.getElementById('nav-console').classList.remove('flex');
+            state.current = 0; state.hp = 100; state.xp = 0; updateHUD();
+        }
+        function toggleFullscreen() { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(err => console.log(err)); } else { if (document.exitFullscreen) document.exitFullscreen(); } }
+
+        function renderStep() {
+            if (!lessonData[state.current]) return;
+            const step = lessonData[state.current];
+            const content = document.getElementById('mission-content'); 
+            if(content) content.innerHTML = `<div class="w-full max-w-7xl mx-auto">${step.html}</div>`;
+            updateHUD();
+            document.getElementById('mission-arena').scrollTo(0,0);
+            if (step.title === "Spell Casting") setTimeout(setupWb, 50);
+        }
+
+        function nextStep() { if (state.current < lessonData.length - 1) { state.current++; renderStep(); } else if(state.current === lessonData.length - 1) { goHome(); } }
+        function prevStep() { if (state.current > 0) { state.current--; renderStep(); } }
+
+        function shootConfetti() {
+            const cCanvas = document.getElementById('confetti-canvas'); 
+            if (!cCanvas) return;
+            const cCtx = cCanvas.getContext('2d');
+            cCanvas.width = window.innerWidth; cCanvas.height = window.innerHeight;
+            const pieces = []; const colors = ['#fbbf24', '#c084fc', '#fef3c7', '#ffffff']; // Gold, Purple, Parchment
+            for(let i=0; i<60; i++) pieces.push({ x: cCanvas.width/2, y: cCanvas.height/2+50, vx: (Math.random()-0.5)*20, vy: (Math.random()-1)*20-5, size: Math.random()*6+3, color: colors[Math.floor(Math.random()*colors.length)], rot: Math.random()*360, rotSpeed: (Math.random()-0.5)*10 });
+            function animateC() {
+                cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height); let active = false;
+                pieces.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.5; p.rot += p.rotSpeed; if(p.y < cCanvas.height) active = true;
+                    cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate(p.rot*Math.PI/180); cCtx.fillStyle = p.color; 
+                    cCtx.shadowBlur = 10; cCtx.shadowColor = p.color;
+                    cCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size); cCtx.restore();
+                });
+                if(active) requestAnimationFrame(animateC); else cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+            }
+            animateC();
+        }
+
+        // --- SPECIFIC MECHANICS ---
+
+        // Visual Choice
+        function selectChoice(el) {
+            document.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('choice-fb').classList.remove('hidden');
+            state.xp += 5; updateHUD(); shootConfetti();
+        }
+
+        // Multiple Choice
+        function selectMC(btn, id, selected, correct) {
+            const group = document.getElementById(`mc-group-${id}`);
+            if(group.classList.contains('locked')) return;
+
+            if(selected === correct) {
+                btn.classList.add('bg-[rgba(52,211,153,0.2)]', 'border-[var(--accent-green)]', 'text-[var(--accent-green)]');
+                document.getElementById(`mc-fb-${id}`).classList.remove('hidden');
+                group.classList.add('locked');
+                state.xp += 5; updateHUD(); shootConfetti();
+            } else {
+                btn.classList.add('shake', 'border-[var(--accent-red)]', 'text-[var(--accent-red)]');
+                state.hp -= 5; updateHUD();
+                setTimeout(() => {
+                    btn.classList.remove('shake', 'border-[var(--accent-red)]', 'text-[var(--accent-red)]');
+                }, 400);
+            }
+        }
+
+        // Visual Match
+        function dragVocabMatch(e, el) { e.dataTransfer.setData('text', el.dataset.word); el.classList.add('dragging'); }
+        function allowDropVocabMatch(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+        function leaveDropVocabMatch(e) { e.currentTarget.classList.remove('drag-over'); }
+        function dropVocabMatch(e, zone, id) { 
+            e.preventDefault(); zone.classList.remove('drag-over'); 
+            const word = e.dataTransfer.getData('text'); 
+            if(word) checkVocabWordMatch(word, zone, id); 
+        }
+        function checkVocabWordMatch(wordStr, zone, id) {
+            const expected = zone.dataset.expected;
+            if(zone.classList.contains('matched')) return;
+            if(wordStr === expected) {
+                zone.innerHTML = `<i class="fas fa-star mr-2"></i> ${wordStr}`;
+                zone.classList.add('matched');
+                const pill = document.getElementById(`vmatch-bank-${id}`).querySelector(`[data-word="${wordStr}"]`);
+                if(pill) pill.style.display = 'none';
+                state.xp += 2; updateHUD(); 
+                const allMatched = Array.from(document.getElementById(`vmatch-grid-${id}`).querySelectorAll('.match-dropzone')).every(dz => dz.classList.contains('matched'));
+                if(allMatched) { document.getElementById(`vmatch-fb-${id}`).classList.remove('hidden'); shootConfetti(); }
+            } else {
+                zone.classList.add('shake', 'text-[var(--accent-red)]', 'border-[var(--accent-red)]'); state.hp -= 5; updateHUD();
+                setTimeout(() => zone.classList.remove('shake', 'text-[var(--accent-red)]', 'border-[var(--accent-red)]'), 400);
+            }
+        }
+
+        // Bucket Sort
+        function dragBucket(e, el) { e.dataTransfer.setData('text', el.innerText.trim()); e.dataTransfer.setData('target', el.dataset.target); el.classList.add('dragging'); }
+        function allowDropBucket(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+        function leaveDropBucket(e) { e.currentTarget.classList.remove('drag-over'); }
+        function dropBucket(e, zone, id, total) {
+            e.preventDefault(); zone.classList.remove('drag-over');
+            const target = e.dataTransfer.getData('target');
+            const word = e.dataTransfer.getData('text');
+            const bucketName = zone.dataset.bucket;
+            if(target === bucketName) {
+                const bank = document.getElementById(`bucket-bank-${id}`);
+                const pill = Array.from(bank.children).find(c => c.innerText.trim() === word);
+                if(pill) {
+                    pill.classList.add('dropped');
+                    pill.draggable = false;
+                    zone.querySelector('.bucket-items').appendChild(pill);
+                    state.xp += 2; updateHUD();
+                    if(bank.children.length === 0) { document.getElementById(`bucket-fb-${id}`).classList.remove('hidden'); shootConfetti(); }
+                }
+            } else {
+                zone.classList.add('shake', 'border-[var(--accent-red)]'); state.hp -= 5; updateHUD();
+                setTimeout(() => zone.classList.remove('shake', 'border-[var(--accent-red)]'), 400);
+            }
+        }
+
+        // Tuner
+        function toggleTuner(id, wrong, right, rule) {
+            const track = document.getElementById(`tuner-track-${id}`);
+            const textEl = document.getElementById(`tuner-text-${id}`);
+            if(!track.classList.contains('active')) {
+                track.classList.add('active');
+                textEl.innerHTML = right.replace(/\[(.*?)\]/g, `<span class="text-[var(--accent-gold)] font-bold">$1</span>`); 
+                textEl.classList.replace('text-[var(--accent-red)]', 'text-[var(--text-main)]');
+                document.getElementById(`mode-aff-${id}`).classList.replace('text-slate-500', 'text-slate-600');
+                document.getElementById(`mode-alt-${id}`).classList.replace('text-slate-500', 'text-[var(--accent-gold)]');
+                document.getElementById(`tuner-fb-${id}`).classList.remove('hidden');
+                state.xp += 5; updateHUD(); shootConfetti();
+            }
+        }
+
+        // Logic Gate
+        let activeMatch = null; let matchesMatched = 0;
+        function handleMatch(node) {
+            if (node.classList.contains('matched')) return;
+            if (!activeMatch) { activeMatch = node; node.classList.add('active'); } 
+            else {
+                if (activeMatch.dataset.type !== node.dataset.type && activeMatch.dataset.id === node.dataset.id) {
+                    activeMatch.classList.replace('active', 'matched'); node.classList.add('matched');
+                    activeMatch = null; matchesMatched++; state.xp += 5; updateHUD();
+                    if(matchesMatched === document.getElementById('match-board').children[0].children[0].children.length) { document.getElementById('match-hub').classList.remove('hidden'); shootConfetti(); matchesMatched = 0; }
+                } else {
+                    activeMatch.classList.remove('active'); activeMatch.classList.add('shake', 'border-[var(--accent-red)]', 'text-[var(--accent-red)]'); 
+                    node.classList.add('shake', 'border-[var(--accent-red)]', 'text-[var(--accent-red)]'); state.hp -= 5; updateHUD();
+                    setTimeout(() => { 
+                        activeMatch.classList.remove('shake', 'border-[var(--accent-red)]', 'text-[var(--accent-red)]'); 
+                        node.classList.remove('shake', 'border-[var(--accent-red)]', 'text-[var(--accent-red)]'); activeMatch = null; 
+                    }, 400);
+                }
+            }
+        }
+
+        // Redacted (Gap Fill)
+        function checkGap(input) {
+            const ans = input.dataset.ans.toLowerCase();
+            const val = input.value.trim().toLowerCase();
+            if(val === ans) {
+                input.classList.remove('error'); input.classList.add('correct'); input.value = input.dataset.ans;
+                state.xp += 2; updateHUD();
+                const container = input.closest('.magic-panel');
+                const allDone = Array.from(container.querySelectorAll('.gap-input')).every(i => i.classList.contains('correct'));
+                if(allDone) { container.nextElementSibling.classList.remove('hidden'); shootConfetti(); }
+            } else if(val.length >= ans.length) {
+                input.classList.add('error'); state.hp -= 2; updateHUD();
+                setTimeout(() => { input.classList.remove('error'); input.value = ''; }, 400);
+            }
+        }
+
+        // Word Builder
+        let wbState = {};
+        function setupWb() { document.querySelectorAll('[id^="wb-data-"]').forEach(el => { const id = el.id.replace('wb-data-', ''); wbState[id] = { current: [], expected: JSON.parse(el.getAttribute('data-expected')) }; }); }
+        function moveTypeWord(pill, word, id) {
+            if(pill.classList.contains('used') || !wbState[id]) return;
+            wbState[id].current.push(word); pill.classList.add('used');
+            const dz = document.getElementById(`wb-dropzone-${id}`);
+            const newPill = document.createElement('span'); 
+            newPill.className = 'font-magic text-3xl text-[var(--accent-gold)] font-bold bg-black/60 border border-[var(--accent-gold)] px-6 py-3 rounded-lg shadow-[0_0_15px_rgba(251,191,36,0.3)]'; 
+            newPill.innerText = word; dz.appendChild(newPill);
+            
+            if(wbState[id].current.length === wbState[id].expected.length) {
+                if(wbState[id].current.every((val, index) => val === wbState[id].expected[index])) { 
+                    dz.classList.add('border-[var(--accent-green)]', 'bg-[rgba(52,211,153,0.1)]', 'shadow-[inset_0_0_30px_rgba(52,211,153,0.2)]');
+                    document.getElementById(`wb-fb-${id}`).classList.remove('hidden'); state.xp += 5; updateHUD(); shootConfetti(); 
+                } else { 
+                    dz.classList.add('shake', 'border-[var(--accent-red)]'); state.hp -= 5; updateHUD();
+                    setTimeout(() => dz.classList.remove('shake', 'border-[var(--accent-red)]'), 400); 
+                }
+            }
+        }
+        function resetWb(id) {
+            if(!wbState[id]) return; wbState[id].current = []; 
+            const dz = document.getElementById(`wb-dropzone-${id}`); dz.innerHTML = ''; dz.classList.remove('border-[var(--accent-green)]', 'bg-[rgba(52,211,153,0.1)]', 'shadow-[inset_0_0_30px_rgba(52,211,153,0.2)]');
+            document.getElementById(`wb-fb-${id}`).classList.add('hidden');
+            document.getElementById(`wb-bank-${id}`).querySelectorAll('.build-pill').forEach(p => p.classList.remove('used'));
+        }
+
+        // Profile Builder
+        function generateProfile() {
+            const name = document.getElementById('p-name').value;
+            const hair = document.getElementById('p-hair').value;
+            const eyes = document.getElementById('p-eyes').value;
+            
+            if(!name || !hair || !eyes) {
+                document.getElementById('profile-form').classList.add('shake', 'border-[var(--accent-red)]');
+                setTimeout(() => document.getElementById('profile-form').classList.remove('shake', 'border-[var(--accent-red)]'), 400);
+                return;
+            }
+
+            document.getElementById('res-name').innerText = name.toUpperCase();
+            document.getElementById('res-name-2').innerText = name;
+            document.getElementById('res-hair').innerText = hair;
+            document.getElementById('res-eyes').innerText = eyes;
+
+            document.getElementById('profile-form').classList.add('hidden');
+            document.getElementById('profile-result').classList.remove('hidden');
+            document.getElementById('profile-result').classList.add('animate-in', 'fade-in');
+            
+            state.xp += 10; updateHUD(); shootConfetti();
+        }
+        
+        window.onload = () => { updateHUD(); goHome(); };
+    </script>
+</body>
+</html>
